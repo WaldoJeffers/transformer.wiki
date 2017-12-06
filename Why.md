@@ -74,7 +74,29 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => rem
 })
 sendGift(transformUser(user), 'flowers')
 ```
-You: "Ugh... yeah, I would... have done something like that... I guess. What does `removeUndefinedValues` do exactly?". This utility function uses `Object.entries` to create an array of arrays, each sub-array containing 2 elements: the key & its associated value in our input object. It then uses `reduce` on this array, and checks on each sub-array if the value (the second element) is `undefined`. If it's not, we merge this key/value pair with our accumulator object, which will be the output of this function. If it is, we simply return the accumulator as it is at this moment of the iteration. Ok, so you needed to write some extra-code, and will have to repeat each property name we want to keep between the *input* and the *output* object, but we got the job done!
+You: "Ugh... yeah, I would... have done something like that... I guess. What does `removeUndefinedValues` do exactly?". This utility function uses `Object.entries` to create an array of arrays, each sub-array containing 2 elements: the key & its associated value in our input object. It then uses `reduce` on this array, and checks on each sub-array if the value (the second element) is `undefined`. If it's not, we merge this key/value pair with our accumulator object, which will be the output of this function. If it is, we simply return the accumulator as it is at this moment of the iteration.
+
+This is a good first improvement, but will have to duplicate the logic to check if a property is `undefined` on each property where we use a *mapper function**. Sometimes, you might use mappers defined elsewhere in your codebase which do not handle the case where the input property is `undefined`. I had to debug a hard bug related to this once. My `transformUser` function looked something like this:
+```js
+const getTitle = gender => {
+  switch(gender){
+    case 'male':
+      return 'M.'
+    case 'female':
+      return 'MRS.'
+    default:
+      return ''
+  }
+}
+const transformUser = ({first_name, gender}) => ({
+  firstName: first_name,
+  title: getTitle(gender),
+})
+```
+We had a form where a user would select its gender, which would then define the title we recorded in our database.
+The first time `transformUser` was called with a defined `gender` property on the *input* object, it performed as intended, correctly setting the `title` field in our database. But on subsequent calls, the `gender` property was not given to `transformUser` because we did not have this information anymore. Because the `getTitle` mapper did not handle the case where its input was `undefined`, it simply returned an empty string `''`, which was inserted in our database, overrode our previously correct `title` field and resulted in data loss.
+
+Ok, so we had to write some extra-code, and will have to repeat each property name we want to keep between the *input* and the *output* object, but we got the job done!
 But what if I told you the *input* object might have properties purposedly set to `undefined`, while others are really not set? Our `removeUndefinedValues` function wouldn't be able to distinguish between properties which are `undefined` on the *output* because they did not exist on the *input* object, or because they were purposedly set to `undefined`, and would get rid of all of them. Granted, that's a hell of an edge case, but it might happen.
 
 Well, all of these examples are the reason why I created **transformer**: to allow easy data mapping between an *input* and *output* object, using a *functional programming* spirit.
