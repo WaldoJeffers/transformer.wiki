@@ -1,7 +1,7 @@
 So you might think "This lib looks great, FP hype and all! But why do I need it again?". Let's see some use cases where you might find it relevant.
 
 # Some context
-One day at work, I noticed we were using an increasingly number of utility *mapper functions*, which **converted** a JSON object to another, **stripping** some fields, **renaming** or **keeping** others, in order to use the same data between separate APIs or functions having different data requirements.
+One day at work, I noticed we were using an increasingly large number of utility *mapper functions*, which **converted** a JSON object to another, **stripping** some fields, **renaming** or **keeping** others, in order to use the same data between separate APIs or functions having different data requirements.
 A quick example of what I am talking about:
 ```js
 const getUser = () => ({
