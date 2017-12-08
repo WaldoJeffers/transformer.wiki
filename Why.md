@@ -20,7 +20,7 @@ const sendGift = (user, gift) => db.insert('gifts', {
   fullAddress: user.fullAddress,
   id: user.id
 })
-send(user, 'flowers'); // ???
+send(user, 'flowers');
 ```
 So I am getting a user (here from my `getUser` function), and I am trying to send him a gift, by inserting a matching row in my database. But the `sendGift` function (which could be anywhere in my codebase, or even exist in a different API over which I do not have any control) does seem to expect a different structure for the `user` argument:
 - it expects `firstName` and `lastName` properties, whereas my user only has `first_name` & `last_name` properties
@@ -70,12 +70,16 @@ sendGift(transformUser(user), 'flowers')
 ```
 Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "Well, that's easy. I'll just remove `undefined` values *after* transforming my object!" and do something like this:
 ```js
-const removeUndefinedValues = input => Object.entries(input).reduce((acc, [key, value]) => value === undefined ? acc : {...acc, [key]: value}, {})
-const transformUser = ({first_name, last_name, city, state, country, id}) => removeUndefinedValues({
-  firstName: first_name === undefined ? first_name.toUpperCase() : undefined,
-  lastName: last_name === undefined ? last_name.toUpperCase() : undefined,
-  fullAddress: `${city} ${state} ${country}`,
-  id,
+const removeUndefinedValues = input
+  => Object.entries(input).reduce((acc, [key, value])
+    => value === undefined ? acc : {...acc, [key]: value}
+  , {})
+const transformUser = ({first_name, last_name, city, state, country, id})
+  => removeUndefinedValues({
+    firstName: first_name === undefined ? first_name.toUpperCase() : undefined,
+    lastName: last_name === undefined ? last_name.toUpperCase() : undefined,
+    fullAddress: `${city} ${state} ${country}`,
+    id,
 })
 sendGift(transformUser(user), 'flowers')
 ```
@@ -99,7 +103,7 @@ const transformUser = ({first_name, gender}) => ({
 })
 ```
 We had a form where a user would select its gender, which would then define the title we recorded in our database.
-The first time `transformUser` was called with a defined `gender` property on the *input* object, it performed as intended, correctly setting the `title` field in our database. But on subsequent calls, the `gender` property was not given to `transformUser` because we did not have this information anymore. Because the `getTitle` mapper did not handle the case where its input was `undefined`, it simply returned an empty string `''`, which was inserted in our database, overrode our previously correct `title` field and resulted in data loss.
+The first time `transformUser` was called with a defined `gender` property on the *input* object, it performed as intended, correctly setting the `title` field in our database. But on subsequent calls, the `gender` property was not given to `transformUser` because we did not have this information anymore. Because the `getTitle` mapper did not handle the case where its input was `undefined`, it simply returned an empty string `''`, which was inserted in our database, overriding our previously correct `title` field and resulting in data loss.
 
 Ok, so we had to write some extra-code, and will have to repeat each property name we want to keep between the *input* and the *output* object, but we got the job done!
 But what if I told you the *input* object might have properties purposedly set to `undefined`, while others are really not set? Our `removeUndefinedValues` function wouldn't be able to distinguish between properties which are `undefined` on the *output* because they did not exist on the *input* object, or because they were purposedly set to `undefined`, and would get rid of all of them. Granted, that's a hell of an edge case, but it might happen.
