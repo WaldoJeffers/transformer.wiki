@@ -14,7 +14,12 @@ const getUser = () => ({
   country: 'USA'
 })
 const user = getUser();
-const sendGift = (user, gift) => db.insert('gifts', {gift, firstName: user.firstName, fullAddress: user.fullAddress, id: user.id})
+const sendGift = (user, gift) => db.insert('gifts', {
+  gift, 
+  firstName: user.firstName,
+  fullAddress: user.fullAddress,
+  id: user.id
+})
 send(user, 'flowers'); // ???
 ```
 So I am getting a user (here from my `getUser` function), and I am trying to send him a gift, by inserting a matching row in my database. But the `sendGift` function (which could be anywhere in my codebase, or even exist in a different API over which I do not have any control) does seem to expect a different structure for the `user` argument:
