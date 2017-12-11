@@ -38,7 +38,7 @@ const transformUser = ({first_name, last_name, id, city, state, country}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
-That's not too bad! We have to copy fields which do not change though. It could become become cumbersome if many fields have the same name in the *input* and *output* object. Let's try to improve that:
+That's not too bad! We have to copy fields which do not change though. It could become become cumbersome if many fields have the same name in the *input* and *output* object. Let's try to improve that.
 
 # Using rest & spread to avoid duplication
 ```js
@@ -63,9 +63,10 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
+Great! Now, what if I told you that some properties might not exist on the *input* object? The *output* object would have `undefined` values. In addition, if you're doing transformations on these values, some functions might throw: `first_name.toUpperCase()` will definitely throw if `first_name` is `undefined`. That's not good. 
 
 # Avoiding runtime errors
-Great! Now, what if I told you that some properties might not exist on the *input* object? This *output* object would have `undefined` values. In addition, if you're doing transformations on these values, some functions might throw: `first_name.toUpperCase()` will definitely throw if `first_name` is `undefined`. That's not good. We could try to test if the value is defined before applying the transformation:
+We could try to test if the value is defined before applying the transformation:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, id}) => ({
   firstName: first_name === undefined ? first_name.toUpperCase() : undefined,
@@ -75,9 +76,9 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
+Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "Well, that's easy. I'll just remove `undefined` values *after* transforming my object!" and do something like this:
 
 # Stripping undefined values
-Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "Well, that's easy. I'll just remove `undefined` values *after* transforming my object!" and do something like this:
 ```js
 const removeUndefinedValues = input
   => Object.entries(input).reduce((acc, [key, value])
@@ -92,16 +93,16 @@ const transformUser = ({first_name, last_name, city, state, country, id})
 })
 sendGift(transformUser(user), 'flowers')
 ```
-You are probably thinking: "Ugh... yeah, I would... have done something like that... I guess. What does `removeUndefinedValues` do exactly?". This utility function uses `Object.entries` to create an array of arrays, where each sub-array contains 2 elements: the key & its associated value in our input object. It then uses `reduce` on this array, and checks on each sub-array if the value (the second element) is `undefined`. If it's not, we merge this key/value pair with our accumulator object, which will be the output of this function. If it is, we simply return the accumulator as it is at this moment of the iteration.
+You are probably thinking: "Ugh... yeah, I would... have done something like that... I guess. What does `removeUndefinedValues` do exactly?". This utility function uses `Object.entries` to create an array of arrays, where each sub-array contains 2 elements: the key & its associated value in our input object. It then uses `reduce` on this array, and checks on each sub-array if the value (the second element) is `undefined`. If it's not, we merge this key/value pair with our accumulator object, which will be the output of this function. If it is, we simply return the accumulator as it is at the moment of the iteration.
 
 This is a good improvement, but we will have to duplicate the logic to check if a property is `undefined` on each property where we use a *mapper function*. Still, we got the job done, right?
 
 But what if I told you the *input* object might have properties purposedly set to `undefined`, while others are really not set? Our `removeUndefinedValues` function wouldn't be able to distinguish between properties which are `undefined` on the *output* because they did not exist on the *input* object, or because they were purposedly set to `undefined`, and would get rid of all of them. Granted, that's a hell of an edge case, but it might happen.
 
 Let's sum up all the challenges we faced:
-- we have to use [object destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Object_destructuring), which is verbose, and duplicate all the names of the fields we want to keep
-- we need to check if the properties are defined on the *input* object before applying any transformation to them, because it might throw otherwise. This logic needs to be repeated on every property where we want to use a transformation
-- we then need to use the same logic (testing if the value is `undefined`) to remove `undefined` values on our *output* object
+- we had to use [object destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Object_destructuring), which is verbose, and duplicate all the names of the fields we want to keep
+- we had to check if the properties are defined on the *input* object before applying any transformation to them, because it might throw otherwise. This logic needs to be repeated on every property where we want to use a transformation
+- we then used the same logic (testing if the value is `undefined`) to remove `undefined` values on our *output* object
 - because of this, we can't distinguish between a property which would have purposedly set to `undefined` on the *input* object, and a property which is `undefined` on the *output* object because the matching *input* property was not set. Our logic removes all `undefined` values on the *output* object
 
 These are the reasons why I created **transformer**: to allow easy data mapping between an *input* and *output* object, using a *functional programming* spirit.
