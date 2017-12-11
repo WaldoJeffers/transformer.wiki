@@ -53,7 +53,7 @@ sendGift(transformUser(user), 'flowers')
 Thanks to [object rest & spread notations](https://developers.google.com/web/updates/2017/06/object-rest-spread), we got rid of that. But what if the *input* object has fields which **should not exist** on the the *output* object? For example, the `balance` field on our *input* user is not required by our `sendGift` function. Trying to insert fields to non-existing columns of a database may throw errors. So this is a no-go.
 
 # Applying some transformations
-Now what if need to slightly transform the values, in addition to renaming the properties? Let's say we need the `firstName` and `lastName` properties to be uppercase. You might do something like that:
+Now what if need to slightly transform the values, in addition to renaming the properties? Let's say the `firstName` and `lastName` properties need to be uppercase. You might do something like that:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, id}) => ({
   firstName: first_name.toUpperCase(),
