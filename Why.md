@@ -98,7 +98,7 @@ You are probably thinking: "Ugh... yeah, I would... have done something like tha
 This is a good improvement, but we will have to duplicate the logic to check if a property is `undefined` on each property where we use a *mapper function*. Still, we got the job done, right?
 
 # Edge case
-But what if I told you the *input* object might have properties purposedly set to `undefined`, while others are really not set? Our `removeUndefinedValues` function wouldn't be able to distinguish between properties which are `undefined` on the *output* because they did not exist on the *input* object, or because they were purposedly set to `undefined`, and would get rid of all of them. Granted, that's a hell of an edge case, but it might happen.
+But what if I told you the *input* object might have properties purposedly set to `undefined`, while others are really not set? Our `removeUndefinedValues` function wouldn't be able to distinguish between properties which are `undefined` on the *output* because they did not exist on the *input* object, or because they were purposedly set to `undefined` on the *input* object, and would get rid of all of them. Granted, that's a hell of an edge case, but still, it might happen.
 
 # Wrapping up
 Let's sum up all the challenges we faced:
