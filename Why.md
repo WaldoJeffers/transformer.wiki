@@ -38,9 +38,9 @@ const transformUser = ({first_name, last_name, id, city, state, country}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
+That's not too bad! We have to copy fields which do not change though. It could become become cumbersome if many fields have the same name in the *input* and *output* object. Let's try to improve that:
 
 # Using rest & spread to avoid duplication
-That's not too bad! We have to copy fields which do not change though. It could become become cumbersome if many fields have the same name in the *input* and *output* object. Let's try to improve that:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, ...rest}) => ({
   firstName: first_name,
