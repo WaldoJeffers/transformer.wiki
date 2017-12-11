@@ -27,7 +27,7 @@ So here I am retrieving a user (here from my `getUser` function), and I am tryin
 - it uses a `fullAddress` property which does not exist on my `user` object, but which could be derived from other properties.
 But `id` is ok though, we can keep that.
 
-## First attempt (using object destructuring)
+# First attempt (using object destructuring)
 The first thing you could do is use some [ES6 object destructuring magic](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Object_destructuring), and *voilà*! Let's try that:
 ```js
 const transformUser = ({first_name, last_name, id, city, state, country}) => ({
@@ -38,6 +38,8 @@ const transformUser = ({first_name, last_name, id, city, state, country}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
+
+# Using rest & spread to avoid duplication
 That's not too bad! We have to copy fields which do not change though. It could become become cumbersome if many fields have the same name in the *input* and *output* object. Let's try to improve that:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, ...rest}) => ({
@@ -49,6 +51,8 @@ const transformUser = ({first_name, last_name, city, state, country, ...rest}) =
 sendGift(transformUser(user), 'flowers')
 ```
 Thanks to [object rest & spread notations](https://developers.google.com/web/updates/2017/06/object-rest-spread), we got rid of that. But what if the *input* object has fields which **should not exist** on the the *output* object? For example, the `balance` field on our *input* user is not required by our `sendGift` function. Trying to insert fields to non-existing columns of a database may throw errors. So this is a no-go.
+
+# Applying some transformations
 Now what if need to slightly transform the values, in addition to renaming the properties? Let's say we need the `firstName` and `lastName` properties to be uppercase. You might do something like that:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, id}) => ({
@@ -59,6 +63,8 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
+
+# Avoiding runtime errors
 Great! Now, what if I told you that some properties might not exist on the *input* object? This *output* object would have `undefined` values. In addition, if you're doing transformations on these values, some functions might throw: `first_name.toUpperCase()` will definitely throw if `first_name` is `undefined`. That's not good. We could try to test if the value is defined before applying the transformation:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, id}) => ({
@@ -69,6 +75,8 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
+
+# Stripping undefined values
 Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "Well, that's easy. I'll just remove `undefined` values *after* transforming my object!" and do something like this:
 ```js
 const removeUndefinedValues = input
