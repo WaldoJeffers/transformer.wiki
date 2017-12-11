@@ -76,7 +76,7 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
-Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "*Well, that's easy. I'll just remove `undefined` values **after** transforming my object!*" and do something like this:
+Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the *output* object. That's still not good. We can't insert `undefined` in our database. Full of resources, you might think "*Well, that's easy. I'll just remove `undefined` values **after** transforming my object!*" and do something like this:
 
 # Stripping undefined values
 ```js
