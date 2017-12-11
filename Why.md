@@ -97,14 +97,17 @@ You are probably thinking: "Ugh... yeah, I would... have done something like tha
 
 This is a good improvement, but we will have to duplicate the logic to check if a property is `undefined` on each property where we use a *mapper function*. Still, we got the job done, right?
 
+# Edge case
 But what if I told you the *input* object might have properties purposedly set to `undefined`, while others are really not set? Our `removeUndefinedValues` function wouldn't be able to distinguish between properties which are `undefined` on the *output* because they did not exist on the *input* object, or because they were purposedly set to `undefined`, and would get rid of all of them. Granted, that's a hell of an edge case, but it might happen.
 
+# Wrapping up
 Let's sum up all the challenges we faced:
 - we had to use [object destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Object_destructuring), which is verbose, and duplicate all the names of the fields we want to keep
 - we had to check if the properties are defined on the *input* object before applying any transformation to them, because it might throw otherwise. This logic needs to be repeated on every property where we want to use a transformation
 - we then used the same logic (testing if the value is `undefined`) to remove `undefined` values on our *output* object
 - because of this, we can't distinguish between a property which would have purposedly set to `undefined` on the *input* object, and a property which is `undefined` on the *output* object because the matching *input* property was not set. Our logic removes all `undefined` values on the *output* object
 
+# How it looks like with transformer
 These are the reasons why I created **transformer**: to allow easy data mapping between an *input* and *output* object, using a *functional programming* spirit.
 Using **transformer**, our `transformUser` function would look like this:
 ```js
