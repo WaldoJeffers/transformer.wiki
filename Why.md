@@ -1,6 +1,6 @@
 You might be thinking "This lib looks great, FP hype and all! But wait... why do I need it again?". Let's see some use cases where you might find it relevant.
 
-# Some context
+# Use case
 One day at work, I noticed we were using an increasingly large number of utility *mapper functions*, which **converted** a JSON object to another, **stripping** some fields, **renaming** or **keeping** others, in order to use the same data between separate APIs or functions having different data requirements.
 A quick example of what I am talking about:
 ```js
@@ -27,6 +27,7 @@ So here I am retrieving a user (here from my `getUser` function), and I am tryin
 - it uses a `fullAddress` property which does not exist on my `user` object, but which could be derived from other properties.
 But `id` is ok though, we can keep that.
 
+## First attempt (using object destructuring)
 The first thing you could do is use some [ES6 object destructuring magic](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Object_destructuring), and *voilà*! Let's try that:
 ```js
 const transformUser = ({first_name, last_name, id, city, state, country}) => ({
