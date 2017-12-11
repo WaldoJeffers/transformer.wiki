@@ -120,7 +120,7 @@ const transformUser = transformer({
 })
 sendGift(transformUser(user), 'flowers')
 ```
-Why is it better?
+### Why is it better?
 - we don't have to worry about whether fields exist on the *input* object or not. If they exist, their associated transformation will be applied. Otherwise, nothing will happen and the key won't exist on the *output* object
 - we don't have to repeat the name of the fields we simply want to keep (we use `identity` instead)
 - we are using a point-free notation, reducing visual clutter.
