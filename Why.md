@@ -25,7 +25,7 @@ sendGift(user, 'flowers')
 So here I am retrieving a user (here from my `getUser` function), and I am trying to send him a gift, by inserting a matching row in my database. But the `sendGift` function (which could be anywhere in my codebase, or even exist in a different API over which I do not have any control) does seem to expect a different structure for the `user` argument:
 - it expects `firstName` and `lastName` properties, whereas my user only has `first_name` & `last_name` properties
 - it uses a `fullAddress` property which does not exist on my `user` object, but which could be derived from other properties.
-But `id` is ok though, we can keep that.
+- `id` is ok. We can keep that.
 
 # First attempt (using object destructuring)
 The first thing you could do is use some [ES6 object destructuring magic](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Object_destructuring), and *voilà*! Let's try that:
