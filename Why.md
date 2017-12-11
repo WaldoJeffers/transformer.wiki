@@ -1,4 +1,4 @@
-You might be thinking "This lib looks great, FP hype and all! But wait... why do I need it again?". Let's see some use cases where you might find it relevant.
+You might be thinking "*This lib looks great, FP hype and all! But wait... why do I need it again?*". Let's see some use cases where you might find it relevant.
 
 # Use case
 One day at work, I noticed we were using an increasingly large number of utility *mapper functions*, which **converted** a JSON object to another, **stripping** some fields, **renaming** or **keeping** others, in order to use the same data between separate APIs or functions having different data requirements.
@@ -76,7 +76,7 @@ const transformUser = ({first_name, last_name, city, state, country, id}) => ({
 })
 sendGift(transformUser(user), 'flowers')
 ```
-Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "Well, that's easy. I'll just remove `undefined` values *after* transforming my object!" and do something like this:
+Good! No more errors. But `firstName` and `lastName` will still be `undefined` on the output object. That's still no good. We can't insert `undefined` in our database. Full of resources, you might think "*Well, that's easy. I'll just remove `undefined` values **after** transforming my object!*" and do something like this:
 
 # Stripping undefined values
 ```js
@@ -93,7 +93,7 @@ const transformUser = ({first_name, last_name, city, state, country, id})
 })
 sendGift(transformUser(user), 'flowers')
 ```
-You are probably thinking: "Ugh... yeah, I would... have done something like that... I guess. What does `removeUndefinedValues` do exactly?". This utility function uses `Object.entries` to create an array of arrays, where each sub-array contains 2 elements: the key & its associated value in our input object. It then uses `reduce` on this array, and checks on each sub-array if the value (the second element) is `undefined`. If it's not, we merge this key/value pair with our accumulator object, which will be the output of this function. If it is, we simply return the accumulator as it is at the moment of the iteration.
+You are probably thinking: "*Ugh... yeah, I would... have done something like that... I guess. What does `removeUndefinedValues` do exactly?*". This utility function uses `Object.entries` to create an array of arrays, where each sub-array contains 2 elements: the key & its associated value in our input object. It then uses `reduce` on this array, and checks on each sub-array if the value (the second element) is `undefined`. If it's not, we merge this key/value pair with our accumulator object, which will be the output of this function. If it is, we simply return the accumulator as it is at the moment of the iteration.
 
 This is a good improvement, but we will have to duplicate the logic to check if a property is `undefined` on each property where we use a *mapper function*. Still, we got the job done, right?
 
