@@ -1,4 +1,4 @@
-You might be thinking "*This lib looks great, FP hype and all! But wait... why do I need it again?*". Let's see some use cases where you might find it relevant.
+You might be thinking "*This lib looks great, FP hype and all! But wait... why do I need it again?*". Let's see with a use case why you might find it relevant.
 
 # Use case
 One day at work, I noticed we were using an increasingly large number of utility *mapper functions*, which **converted** a JSON object to another, **stripping** some fields, **renaming** or **keeping** others, in order to use the same data between separate APIs or functions having different data requirements.
