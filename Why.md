@@ -24,7 +24,7 @@ sendGift(user, 'flowers')
 ```
 So here I am retrieving a user (here from my `getUser` function), and I am trying to send him a gift, by inserting a matching row in my database. But the `sendGift` function (which could be anywhere in my codebase, or even exist in a different API over which I do not have any control) does seem to expect a different structure for the `user` argument:
 - it expects `firstName` and `lastName` properties, whereas my user only has `first_name` & `last_name` properties
-- it uses a `fullAddress` property which does not exist on my `user` object, but which could be derived from other properties.
+- it uses a `fullAddress` property which does not exist on my `user` object, but could be derived from other properties.
 - `id` is ok. We can keep that.
 
 # First attempt (using object destructuring)
