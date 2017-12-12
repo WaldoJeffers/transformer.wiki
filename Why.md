@@ -66,7 +66,7 @@ sendGift(transformUser(user), 'flowers')
 Great! Now, what if I told you that some properties might not exist on the *input* object? The *output* object would have `undefined` values. In addition, if you're doing transformations on these values, some functions might throw: `first_name.toUpperCase()` will definitely throw if `first_name` is `undefined`. That's not good. 
 
 # Avoiding runtime errors
-We could try to test if the value is defined before applying the transformation:
+We could try to test if each value is defined before applying its transformation:
 ```js
 const transformUser = ({first_name, last_name, city, state, country, id}) => ({
   firstName: first_name === undefined ? first_name.toUpperCase() : undefined,
